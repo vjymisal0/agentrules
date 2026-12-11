@@ -126,3 +126,7 @@ if (!inSync) {
 ## 📄 License
 
 MIT © Vijay
+
+## Support
+
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
