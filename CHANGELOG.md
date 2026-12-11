@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- Set the npm `author` field to Vijay Misal (https://github.com/vjymisal0).
+
 ## 1.1.0
 
 - Added TypeScript declarations for the programmatic API (`detectWorkspace`, `generateMasterTemplate`, `syncFiles`, `checkSync`, `TARGETS`).
