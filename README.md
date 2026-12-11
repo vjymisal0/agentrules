@@ -1,8 +1,9 @@
 # agentrules 🤖
 
-[![npm version](https://img.shields.io/npm/v/agentrules.svg?color=blue)](https://www.npmjs.com/package/agentrules)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![CI](https://img.shields.io/badge/CI-Zero%20Dependencies-brightgreen.svg)]()
+[![npm version](https://img.shields.io/npm/v/@vjymisal0/agentrules.svg)](https://www.npmjs.com/package/@vjymisal0/agentrules)
+[![npm downloads](https://img.shields.io/npm/dm/@vjymisal0/agentrules.svg)](https://www.npmjs.com/package/@vjymisal0/agentrules)
+[![CI](https://github.com/vjymisal0/agentrules/actions/workflows/ci.yml/badge.svg)](https://github.com/vjymisal0/agentrules/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > **Universal AI Context & Rules Synchronizer.**  
 > Maintain a single source of truth for your repository rules and automatically sync across **Cursor**, **Claude Code**, **GitHub Copilot**, **Gemini**, **Windsurf**, and custom agent frameworks.
@@ -36,7 +37,7 @@ Over time, instruction files drift, guidelines diverge, and new team members or 
 Run in your project root:
 
 ```bash
-npx agentrules init
+npx @vjymisal0/agentrules init
 ```
 
 `agentrules` inspects your workspace, detects your tooling, creates `AGENT_RULES.md`, and generates all target rule files automatically!
@@ -46,18 +47,18 @@ npx agentrules init
 Update your guidelines in `AGENT_RULES.md`:
 
 ```bash
-npx agentrules sync
+npx @vjymisal0/agentrules sync
 ```
 
 To sync only specific targets:
 ```bash
-npx agentrules sync --targets=claude,cursor
+npx @vjymisal0/agentrules sync --targets=claude,cursor
 ```
 
 ### 3. Check status
 
 ```bash
-npx agentrules status
+npx @vjymisal0/agentrules status
 ```
 
 ---
@@ -95,7 +96,7 @@ jobs:
         with:
           node-version: 20
       - name: Check Rule Sync
-        run: npx agentrules check
+        run: npx @vjymisal0/agentrules check
 ```
 
 ---
