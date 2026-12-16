@@ -126,7 +126,7 @@ if (!inSync) {
 
 ## 📄 License
 
-MIT © Vijay
+MIT
 
 ## Support
 
