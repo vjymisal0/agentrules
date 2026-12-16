@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Write `engines.node` as `>=18` (was `>=18.0.0`; same range).
+
 ## 1.1.3
 
 - Set the npm `author` field to Vijay Misal (https://github.com/vjymisal0).
