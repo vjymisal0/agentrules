@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.4
 
 - Write `engines.node` as `>=18` (was `>=18.0.0`; same range).
+- LICENSE and README name Vijay Misal as the copyright holder.
+- CI tests Node 18, 20, 22 and 24.
 
 ## 1.1.3
 
