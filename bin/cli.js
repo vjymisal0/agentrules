@@ -7,7 +7,7 @@ import { generateMasterTemplate } from '../src/template.js';
 import { TARGETS, syncFiles, checkSync } from '../src/syncer.js';
 
 const args = process.argv.slice(2);
-const command = args[0] || 'help';
+const COMMANDS = ['init', 'sync', 'check', 'status', 'help'];
 
 const banner = `
    \x1b[36m╭────────────────────────────────────────╮\x1b[0m
@@ -16,10 +16,48 @@ const banner = `
    \x1b[36m╰────────────────────────────────────────╯\x1b[0m
 `;
 
+function fail(message) {
+  console.error(`\x1b[31m✖ Error:\x1b[0m ${message}`);
+  console.error('Run \x1b[1mnpx @vjymisal0/agentrules help\x1b[0m to see the commands and options.');
+  process.exit(1);
+}
+
+/** Refuses anything it does not know, so a typing mistake cannot pass a CI check. */
+function parseArgs() {
+  const words = [];
+  let targets = Object.keys(TARGETS);
+  let checkOnly = false;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '-h' || arg === '--help') return { command: 'help', targets };
+    if (arg === '--check') {
+      checkOnly = true;
+    } else if (arg === '--targets' || arg.startsWith('--targets=')) {
+      const list = arg === '--targets' ? args[++i] ?? '' : arg.slice('--targets='.length);
+      targets = list.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+      const known = Object.keys(TARGETS).join(', ');
+      if (targets.length === 0) fail(`--targets needs at least one of: ${known}`);
+      const unknown = targets.filter(t => !Object.hasOwn(TARGETS, t));
+      if (unknown.length > 0) fail(`Unknown target: ${unknown.join(', ')}. Use: ${known}`);
+    } else if (arg.startsWith('-') && arg !== '--force') {
+      fail(`Unknown option: ${arg}`);
+    } else if (arg !== '--force') {
+      words.push(arg);
+    }
+  }
+
+  const command = words[0] ?? (checkOnly ? 'check' : 'help');
+  if (!COMMANDS.includes(command)) fail(`Unknown command: ${command}`);
+  if (words.length > 1) fail(`Unexpected argument: ${words[1]}`);
+  if (checkOnly && command !== 'check' && command !== 'sync') fail(`--check does not work with ${command}`);
+  return { command: checkOnly ? 'check' : command, targets };
+}
+
 function showHelp() {
   console.log(banner);
   console.log(`\x1b[1mUSAGE:\x1b[0m
-  $ npx agentrules <command> [options]
+  $ npx @vjymisal0/agentrules <command> [options]
 
 \x1b[1mCOMMANDS:\x1b[0m
   \x1b[32minit\x1b[0m      Analyze workspace & create/update master AGENT_RULES.md
@@ -30,14 +68,16 @@ function showHelp() {
 
 \x1b[1mOPTIONS:\x1b[0m
   --targets=<list>   Comma-separated list of targets (claude,cursor,copilot,gemini,windsurf,agents)
+  --check            Same as the check command. "sync --check" checks and writes nothing
   --force            Overwrite existing master AGENT_RULES.md if running init
+  -h, --help         Display this help documentation
   -v, --version      Show agentrules version
 
 \x1b[1mEXAMPLES:\x1b[0m
-  $ npx agentrules init
-  $ npx agentrules sync
-  $ npx agentrules sync --targets=claude,cursor
-  $ npx agentrules check
+  $ npx @vjymisal0/agentrules init
+  $ npx @vjymisal0/agentrules sync
+  $ npx @vjymisal0/agentrules sync --targets=claude,cursor
+  $ npx @vjymisal0/agentrules check
 `);
 }
 
@@ -50,12 +90,7 @@ async function run() {
 
   const rootDir = process.cwd();
 
-  // Parse --targets=a,b flag if present
-  let requestedTargets = Object.keys(TARGETS);
-  const targetArg = args.find(a => a.startsWith('--targets='));
-  if (targetArg) {
-    requestedTargets = targetArg.split('=')[1].split(',').map(t => t.trim().toLowerCase());
-  }
+  const { command, targets: requestedTargets } = parseArgs();
 
   switch (command) {
     case 'init': {
@@ -73,7 +108,7 @@ async function run() {
 
       if (fs.existsSync(masterPath) && !force) {
         console.log(`\n\x1b[33m⚠️  AGENT_RULES.md already exists at ${masterPath}.\x1b[0m`);
-        console.log('   Run with \x1b[1m--force\x1b[0m to regenerate, or run \x1b[1mnpx agentrules sync\x1b[0m to distribute.');
+        console.log('   Run with \x1b[1m--force\x1b[0m to regenerate, or run \x1b[1mnpx @vjymisal0/agentrules sync\x1b[0m to distribute.');
       } else {
         const template = generateMasterTemplate(result, pkg);
         fs.writeFileSync(masterPath, template, 'utf8');
@@ -86,7 +121,7 @@ async function run() {
         console.log(`  \x1b[32m✓\x1b[0m Created/Updated \x1b[1m${item.path}\x1b[0m`);
       }
 
-      console.log('\n\x1b[32m✨ Setup complete!\x1b[0m Edit \x1b[1mAGENT_RULES.md\x1b[0m and run \x1b[1mnpx agentrules sync\x1b[0m anytime.');
+      console.log('\n\x1b[32m✨ Setup complete!\x1b[0m Edit \x1b[1mAGENT_RULES.md\x1b[0m and run \x1b[1mnpx @vjymisal0/agentrules sync\x1b[0m anytime.');
       break;
     }
 
@@ -117,7 +152,7 @@ async function run() {
         for (const diff of diffs) {
           console.error(`  - \x1b[1m${diff.file}\x1b[0m: ${diff.reason}`);
         }
-        console.error('\nRun \x1b[1mnpx agentrules sync\x1b[0m to resolve differences.');
+        console.error('\nRun \x1b[1mnpx @vjymisal0/agentrules sync\x1b[0m to resolve differences.');
         process.exit(1);
       }
       break;
@@ -149,6 +184,6 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error('\x1b[31mUnexpected error:\x1b[0m', err);
+  console.error(`\x1b[31m✖ Error:\x1b[0m ${err.message}`);
   process.exit(1);
 });

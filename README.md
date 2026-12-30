@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > **Universal AI Context & Rules Synchronizer.**  
-> Maintain a single source of truth for your repository rules and automatically sync across **Cursor**, **Claude Code**, **GitHub Copilot**, **Gemini**, **Windsurf**, and custom agent frameworks.
+> Maintain a single source of truth for your repository rules and automatically sync across **Cursor**, **Claude Code**, **GitHub Copilot**, **Gemini**, **Windsurf**, and other agents that read `AGENTS.md`.
 
 ---
 
@@ -26,7 +26,7 @@ Over time, instruction files drift, guidelines diverge, and new team members or 
 
 - 🚀 **Zero Dependencies**: Sub-second execution and ultra-light footprint.
 - 🔍 **Auto-Detection**: Scans your package manager (`npm`, `pnpm`, `yarn`, `bun`), frameworks, and test runners to scaffold tailored rules.
-- 🛡️ **CI Enforcement (`--check`)**: Catch unsynced rule drift before merging PRs.
+- 🛡️ **CI Enforcement (`check`)**: Exits with code 1 when a generated file is missing or differs from `AGENT_RULES.md`.
 
 ---
 
@@ -42,6 +42,8 @@ npx @vjymisal0/agentrules init
 
 `agentrules` inspects your workspace, detects your tooling, creates `AGENT_RULES.md`, and generates all target rule files automatically!
 
+> **`init` and `sync` replace the whole content of each target file.** If you already have a `CLAUDE.md`, `AGENTS.md` or other rule file, commit it first and move its text into `AGENT_RULES.md`.
+
 ### 2. Edit once, sync everywhere
 
 Update your guidelines in `AGENT_RULES.md`:
@@ -54,6 +56,8 @@ To sync only specific targets:
 ```bash
 npx @vjymisal0/agentrules sync --targets=claude,cursor
 ```
+
+Target names are `claude`, `cursor`, `copilot`, `gemini`, `windsurf` and `agents`. An unknown target, command or option is an error with exit code 1.
 
 ### 3. Check status
 

@@ -50,6 +50,9 @@ ${content}`
   }
 };
 
+/** Git can check files out with Windows line endings, which is not drift. */
+const toLf = (text) => text.replace(/\r\n/g, '\n');
+
 /**
  * Sync master content to target tool configuration files.
  * @param {string} rootDir
@@ -59,7 +62,7 @@ ${content}`
 export function syncFiles(rootDir = process.cwd(), targetKeys = Object.keys(TARGETS)) {
   const masterPath = path.join(rootDir, 'AGENT_RULES.md');
   if (!fs.existsSync(masterPath)) {
-    throw new Error(`Master file not found at ${masterPath}. Run "npx agentrules init" first.`);
+    throw new Error(`Master file not found at ${masterPath}. Run "npx @vjymisal0/agentrules init" first.`);
   }
 
   const masterContent = fs.readFileSync(masterPath, 'utf8').trim();
@@ -67,8 +70,8 @@ export function syncFiles(rootDir = process.cwd(), targetKeys = Object.keys(TARG
   const skipped = [];
 
   for (const key of targetKeys) {
+    if (!Object.hasOwn(TARGETS, key)) continue;
     const target = TARGETS[key];
-    if (!target) continue;
 
     const targetPath = path.join(rootDir, target.file);
     const targetDir = path.dirname(targetPath);
@@ -104,8 +107,11 @@ export function checkSync(rootDir = process.cwd(), targetKeys = Object.keys(TARG
   const diffs = [];
 
   for (const key of targetKeys) {
+    if (!Object.hasOwn(TARGETS, key)) {
+      diffs.push({ key, file: key, reason: 'Unknown target' });
+      continue;
+    }
     const target = TARGETS[key];
-    if (!target) continue;
 
     const targetPath = path.join(rootDir, target.file);
     if (!fs.existsSync(targetPath)) {
@@ -113,8 +119,8 @@ export function checkSync(rootDir = process.cwd(), targetKeys = Object.keys(TARG
       continue;
     }
 
-    const currentContent = fs.readFileSync(targetPath, 'utf8').trim();
-    const expectedContent = target.format(masterContent).trim();
+    const currentContent = toLf(fs.readFileSync(targetPath, 'utf8')).trim();
+    const expectedContent = toLf(target.format(masterContent)).trim();
 
     if (currentContent !== expectedContent) {
       diffs.push({ key, file: target.file, reason: 'Content out of sync with AGENT_RULES.md' });

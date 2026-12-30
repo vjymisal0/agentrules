@@ -1,11 +1,11 @@
 {
   "name": "@vjymisal0/agentrules",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "funding": [
     "https://github.com/sponsors/vjymisal0",
     "https://buymeacoffee.com/vjymisal0"
   ],
-  "description": "Universal AI context and rules synchronizer for Claude Code, Cursor, Copilot, Gemini, Windsurf, and custom agents.",
+  "description": "Universal AI context and rules synchronizer for Claude Code, Cursor, Copilot, Gemini, Windsurf, and AGENTS.md.",
   "type": "module",
   "main": "src/index.js",
   "types": "./src/index.d.ts",
@@ -55,7 +55,7 @@
   "bugs": {
     "url": "https://github.com/vjymisal0/agentrules/issues"
   },
-  "homepage": "https://github.com/vjymisal0/agentrules#readme",
+  "homepage": "https://agentrules.vijaymisal.tech",
   "engines": {
     "node": ">=18"
   },
